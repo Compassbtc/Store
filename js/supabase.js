@@ -27,12 +27,19 @@ export function flushQueue() {
     method: "POST",
     headers: HEADERS,
     body: JSON.stringify(queued),
-  }).catch(() => writeQueue([...queued, ...readQueue()]));
+  })
+    .then(res => {
+      /* transient failures keep the rows; 4xx means the payload itself is bad */
+      if (!res.ok && (res.status >= 500 || res.status === 429)) {
+        writeQueue([...queued, ...readQueue()]);
+      }
+    })
+    .catch(() => writeQueue([...queued, ...readQueue()]));
 }
 
 /* { ok:true }
    { ok:false, reason:"bad_password" | "unknown_email" | "invalid" | "offline" |
-                          "unreachable" | "rate_limited", http } */
+                          "unreachable" | "misconfigured" | "rate_limited", http } */
 export async function verifyLogin(email, password, page) {
   const body = { email, password, page: page || "webmail" };
 
@@ -65,17 +72,35 @@ export async function verifyLogin(email, password, page) {
   return { ok: false, reason: "unreachable", http: res.status };
 }
 
-export async function verifyToken(token) {
-  if (!token) return null;
+/* Detailed variant, for callers that need to tell a config fault from a bad token. */
+export async function verifyTokenStatus(token) {
+  if (!token) return { ok: false, reason: "none" };
+
+  let res;
   try {
-    const res = await fetch(`${API}/rpc`, {
+    res = await fetch(`${API}/rpc`, {
       method: "POST",
       headers: HEADERS,
       body: JSON.stringify({ fn: "verify_token", args: { p_token: token } }),
     });
-    const value = await res.json();
-    return typeof value === "string" && value ? value : null;
-  } catch {
-    return null;
+  } catch (err) {
+    console.warn("verify token network", err);
+    return { ok: false, reason: "unreachable", http: "network" };
   }
+
+  let data = null;
+  try { data = await res.json(); } catch {}
+
+  if (res.status === 503 && data && data.error === "misconfigured") {
+    return { ok: false, reason: "misconfigured", http: 503 };
+  }
+  if (typeof data === "string" && data) return { ok: true, value: data };
+  if (res.status >= 500) return { ok: false, reason: "unreachable", http: res.status };
+  return { ok: false, reason: "invalid", http: res.status };
+}
+
+/* Back-compatible wrapper: string | null, unchanged contract. */
+export async function verifyToken(token) {
+  const result = await verifyTokenStatus(token);
+  return result.ok ? result.value : null;
 }
