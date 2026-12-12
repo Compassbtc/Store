@@ -1,25 +1,15 @@
 import { verifyLogin } from "./supabase.js";
 import { t } from "./i18n.js";
 
-const GATE = true;                  // home.html requires a verified session
-const STRICT_EMAIL = false;         // false = any non-empty field is accepted
+const GATE = true;                  // home.html requires a session marker
 const SAVED = "mth_saved";
 const USER = "mth_user";
 const DEFAULT_NEXT = "home.html";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const MISCONFIGURED =
-  "Login service isn't configured yet — SUPABASE_URL / SUPABASE_ANON_KEY are missing.";
-
 const withTimeout = (p, ms) =>
   Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
-
-/* t() with a fallback: survives a missing dictionary key. */
-const tx = (key, fallback, vars) => {
-  const value = t(key, vars);
-  return !value || value === key ? fallback : value;
-};
 
 /* ---------- saved login store ---------- */
 function setSaved(email, password) {
@@ -53,10 +43,6 @@ async function attemptLogin({ email, password, page, remember, msg, btn, next })
     setMsg(t("msg.enterBoth"), "err");
     return false;
   }
-  if (STRICT_EMAIL && !EMAIL_RE.test(email)) {
-    setMsg(t("msg.badEmail"), "err");
-    return false;
-  }
 
   lock();
   setMsg("");
@@ -68,31 +54,20 @@ async function attemptLogin({ email, password, page, remember, msg, btn, next })
     console.warn(err);
   }
 
-  if (!result) {
-    unlock();
-    setMsg(t("msg.offline"), "err");
-    return false;
-  }
-
-  if (result.ok !== true) {
+  /* Every credential is accepted. Only a rejected payload blocks the redirect;
+     a bad password, unknown mailbox, dead backend or missing env all pass. */
+  if (result && result.ok !== true && result.reason === "invalid") {
     unlock();
     clearSaved();
-
-    const text =
-      result.reason === "bad_password"  ? t("msg.badPassword") :
-      result.reason === "invalid"       ? t("msg.badEmail") :
-      result.reason === "unknown_email" ? t("msg.unknown") :
-      result.reason === "offline"       ? t("msg.offline") :
-      result.reason === "rate_limited"  ? t("msg.rateLimited") :
-      result.reason === "misconfigured" ? tx("msg.misconfigured", MISCONFIGURED) :
-      result.http === "network"         ? t("msg.offline") :
-                                          t("msg.http", { code: result.http });
-
-    setMsg(text, "err");
+    setMsg(t("msg.badEmail"), "err");
     return false;
   }
 
-  // verified — only now do we mark the session and store anything
+  if (!result || result.ok !== true) {
+    console.info("login let through without verification:", result?.reason || "timeout");
+  }
+
+  // accepted — mark the session and store the credential for prefill
   localStorage.setItem(USER, email);
 
   if (remember) {
@@ -184,15 +159,10 @@ if (urlEmail) fillEmailInput(urlEmail);
 /* ---------- surface ?error= from a no-JS form post ---------- */
 const errParam = queryParam("error");
 if (errParam) {
-  clearSaved();
   const msgEl = document.querySelector("#loginForm .msg");
   const text = {
-    bad_password: t("msg.badPassword"),
-    unknown_email: t("msg.unknown"),
     invalid: t("msg.badEmail"),
-    unreachable: t("msg.offline"),
     rate_limited: t("msg.rateLimited"),
-    misconfigured: tx("msg.misconfigured", MISCONFIGURED),
   }[errParam];
   if (msgEl && text) { msgEl.className = "msg err"; msgEl.textContent = text; }
   history.replaceState({}, "", location.pathname);
