@@ -1,0 +1,2 @@
+[functions.webmail-login]
+verify_jwt = false

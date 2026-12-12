@@ -1,0 +1,372 @@
+:root {
+  --ink: #1b3b5f;
+  --placeholder: #8d979d;
+  --icon: #9aa4ab;
+  --line: #c9cdd0;
+  --blue: #29abe2;
+  --blue-dark: #1c93c9;
+  --orange: #f68b1f;
+  --foot: #4d4d4d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 56px 20px 48px;
+  background: #fff;
+  color: var(--ink);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.card {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+/* brand */
+.brand {
+  margin-bottom: 34px;
+  text-align: center;
+  line-height: 0;
+}
+
+.logo {
+  display: block;
+  width: 400px;
+  height: 100px;
+  max-width: 100%;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.logo-fallback {
+  font-style: italic;
+  font-weight: 900;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -2.5px;
+  color: var(--orange);
+}
+
+/* fields */
+label {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.field {
+  position: relative;
+  margin-bottom: 26px;
+}
+
+.field svg {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  fill: var(--icon);
+  pointer-events: none;
+}
+
+input {
+  width: 100%;
+  height: 54px;
+  padding: 0 16px 0 53px;
+  font: inherit;
+  font-size: 17px;
+  color: #2b2b2b;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+}
+
+input::placeholder {
+  color: var(--placeholder);
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(41,171,226,.18);
+}
+
+button.go {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-top: 2px;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--blue);
+  border: 2px solid var(--blue-dark);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button.go:hover {
+  background: var(--blue-dark);
+}
+
+button.go:disabled {
+  opacity: .7;
+  cursor: default;
+}
+
+/* Move only the main login button down by 24px */
+main.card > .login-form > button.go {
+  transform: translateY(24px);
+}
+
+.msg {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.msg:empty {
+  display: none;
+}
+
+.msg.ok {
+  color: #1e7d32;
+}
+
+.msg.err {
+  color: #c0271b;
+}
+
+/* locale */
+.locale {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 52px 0 0;
+  font-size: 17px;
+  color: #3a3a3a;
+}
+
+.locale select {
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 17px;
+  color: #222;
+  background: #d9d9d9;
+  border: 1px solid #808080;
+  border-radius: 4px;
+}
+
+/* footer */
+.cp {
+  display: block;
+  margin: 44px auto 14px;
+  font-style: italic;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: -1.5px;
+  color: var(--orange);
+  text-align: center;
+}
+
+.pagefoot {
+  max-width: 620px;
+  margin: 0 auto;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--foot);
+}
+
+.pagefoot a {
+  color: var(--foot);
+}
+
+/* Move only the bottom sections down by 36px */
+.locale,
+.cp,
+.pagefoot {
+  transform: translateY(36px);
+}
+
+/* modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0,0,0,.45);
+}
+
+.modal.open {
+  display: flex;
+}
+
+.modal .mbox {
+  position: relative;
+  width: min(380px, 100%);
+  padding: 24px 22px 18px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.32);
+}
+
+.modal .x {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 22px;
+  line-height: 1;
+  color: #777;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.modal h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.modal .sub {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: #6d787e;
+}
+
+.modal .field {
+  margin-bottom: 18px;
+}
+
+.modal .go {
+  height: 50px;
+  font-size: 17px;
+}
+
+.modal .skip {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+  color: #6d787e;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  body {
+    padding: 36px 18px 36px;
+  }
+
+  label {
+    font-size: 17px;
+  }
+
+  .logo-fallback {
+    font-size: 48px;
+  }
+
+  .locale {
+    margin-top: 40px;
+    font-size: 16px;
+  }
+}
+
+/* password visibility toggle */
+.field.has-eye input {
+  padding-right: 54px;
+}
+
+.field .eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: var(--icon);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.field .eye svg {
+  position: static;
+  transform: none;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.field .eye:hover {
+  color: var(--blue);
+}
+
+.field .eye:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.field .eye .i-off,
+.field .eye[aria-pressed="true"] .i-eye {
+  display: none;
+}
+
+.field .eye[aria-pressed="true"] .i-off {
+  display: block;
+}
+
+/* right-to-left */
+html[dir="rtl"] body {
+  text-align: right;
+}
+
+html[dir="rtl"] .field > svg {
+  left: auto;
+  right: 15px;
+}
+
+html[dir="rtl"] .field.has-eye input {
+  padding: 0 53px 0 54px;
+}
+
+html[dir="rtl"] .field .eye {
+  right: auto;
+  left: 8px;
+}
+
+html[dir="rtl"] .locale {
+  flex-direction: row-reverse;
+}
+
+html[dir="rtl"] .pagefoot,
+html[dir="rtl"] .locale {
+  text-align: center;
+}

@@ -1,0 +1,9 @@
+name = "cdtechcontact-webmail"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+# Optional. Run `wrangler kv namespace create LOGIN_RL`, paste the id,
+# then uncomment to enable login rate limiting.
+# [[kv_namespaces]]
+# binding = "LOGIN_RL"
+# id = "PASTE_ID_HERE"
