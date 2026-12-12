@@ -4,6 +4,7 @@ import { t } from "./i18n.js";
 const GATE = true;                    // home.html requires a session marker
 const SAVED = "mth_saved";
 const USER = "mth_user";              // also mirrored to a cookie
+const OK = "mth_ok";                  // one-shot handshake from a fresh login
 const DEFAULT_NEXT = "/home";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -31,7 +32,9 @@ function delCookie(name) {
   document.cookie = `${name}=; path=/; max-age=0; samesite=lax`;
 }
 function hasSession() {
-  return Boolean(safeGet(USER)) || new RegExp("(?:^|;\\s*)" + USER + "=").test(document.cookie);
+  if (safeGet(USER)) return true;
+  if (new RegExp("(?:^|;\\s*)" + USER + "=").test(document.cookie)) return true;
+  try { return sessionStorage.getItem(OK) === "1"; } catch { return false; }
 }
 
 /* ---------- saved login store ---------- */
@@ -44,7 +47,8 @@ function clearSaved() {
 
 /* ---------- one login routine, used by every entry point ---------- */
 async function attemptLogin({ email, password, page, remember, msg, btn, next }) {
-  const target = next || DEFAULT_NEXT;
+  /* normalise /home.html and /home/ to /home */
+  const target = (next || DEFAULT_NEXT).replace(/^\/home(?:\.html)?\/?$/, "/home");
 
   const setMsg = (text, cls) => {
     if (!msg) return;
@@ -90,10 +94,11 @@ async function attemptLogin({ email, password, page, remember, msg, btn, next })
     console.info("login let through without verification:", result?.reason || "timeout");
   }
 
-  /* accepted — mark the session in both places, then leave.
+  /* accepted — mark the session in all three places, then leave.
      Cookie first: it is the fallback the gate trusts when storage is blocked. */
   setCookie(USER, email, 30);
   safeSet(USER, email);
+  try { sessionStorage.setItem(OK, "1"); } catch {}
 
   if (remember) {
     setSaved(email, password);
@@ -109,22 +114,18 @@ async function attemptLogin({ email, password, page, remember, msg, btn, next })
   unlock();
   setMsg(t("msg.loggedIn"), "ok");
 
-  /* replace() keeps the login form out of the back stack. */
-  let gone = false;
-  const go = () => {
-    if (gone) return;
-    gone = true;
-    location.replace(target);
-  };
+  /* ok=1 tells the gate on home.html this is a fresh login, so a blocked
+     storage partition can never bounce the user back to the form. */
+  const url = `${target}${target.includes("?") ? "&" : "?"}ok=1`;
 
-  setTimeout(go, 250);
+  /* replace() keeps the login form out of the back stack. */
+  location.replace(url);
 
   /* if the module was served stale or replace() is swallowed, force it */
   setTimeout(() => {
-    if (!gone) return;
     const here = location.pathname.replace(/\/index(?:\.html)?$/, "/");
-    if (here !== target) location.href = target;
-  }, 2000);
+    if (here !== target) location.href = url;
+  }, 1500);
 
   return true;
 }
@@ -158,8 +159,17 @@ function bindLoginForm(form) {
 }
 
 /* ---------- gate ---------- */
-if (GATE && document.body.dataset.page === "home" && !hasSession()) {
-  location.replace("/");
+if (document.body.dataset.page === "home") {
+  const params = new URLSearchParams(location.search);
+
+  if (params.get("ok") === "1") {
+    try { sessionStorage.setItem(OK, "1"); } catch {}
+    params.delete("ok");
+    const qs = params.toString();
+    history.replaceState({}, "", location.pathname + (qs ? `?${qs}` : ""));
+  } else if (GATE && !hasSession()) {
+    location.replace("/");
+  }
 }
 
 document.querySelectorAll("form.login-form").forEach(bindLoginForm);
@@ -274,6 +284,7 @@ document.getElementById("signout")?.addEventListener("click", () => {
   safeDel(USER);
   safeDel(SAVED);
   delCookie(USER);
+  try { sessionStorage.removeItem(OK); } catch {}
   try { sessionStorage.removeItem("mth_token"); } catch {}
   location.replace("/");
 });
