@@ -1,7 +1,10 @@
 name = "cdtechcontact-webmail"
 pages_build_output_dir = "."
 compatibility_date = "2026-12-01"
-html_handling = "auto-trailing-slash"
+
+# /home is the canonical URL and serves home.html directly.
+# /home/ and /home.html both 308 to /home, one hop, no loop.
+html_handling = "drop-trailing-slash"
 
 # Optional. Run `wrangler kv namespace create LOGIN_RL`, paste the id,
 # then uncomment to enable login rate limiting.
