@@ -2,6 +2,10 @@ import { CORS, json, sb, sbRpc, visitor, configError } from "../_lib/supabase.js
 
 const PAGES = new Set(["webmail", "home"]);
 
+const HOME = "/home";
+const USER_COOKIE = "mth_user";
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
+
 const WINDOW_S = 60;
 const MAX_TRIES = 10;
 
@@ -57,32 +61,54 @@ async function logAttempt(env, row) {
   }
 }
 
-/* Same-origin relative paths only. Never points at a *.html file: Pages
-   redirects those to the extensionless form and a redirecting target loops. */
+/* Same-origin relative paths only. /home.html, /home/ and / all collapse to
+   /home so the target never depends on Pages' extension handling. */
 function safeNext(raw) {
-  const v = String(raw || "").trim();
+  let v = String(raw || "").trim();
   if (!v || !v.startsWith("/") || v.startsWith("//")) return "";
-  return v.replace(/\/index(?:\.html)?$/, "/").replace(/^\/home\.html$/, "/home");
+
+  v = v.split("#")[0].split("?")[0];
+  v = v.replace(/\/index(?:\.html)?$/, "/");
+  v = v.replace(/^\/home(?:\/|\.html)?$/, HOME);
+
+  if (v === "/") return HOME;
+  return v;
 }
 
 /* Success always lands on /home. Failure returns to whichever page posted,
    with the reason in the query string. */
 function destination(page, reason, next) {
-  if (!reason) return safeNext(next) || "/home";
-  const back = page === "home" ? "/home" : "/";
+  if (!reason) return safeNext(next) || HOME;
+  const back = page === "home" ? HOME : "/";
   return `${back}?error=${reason}`;
 }
 
+/* The session marker the gate trusts. Server-set, so it exists even when the
+   submit is a plain form post with JavaScript unavailable. */
+function sessionCookie(email) {
+  const value = encodeURIComponent(email);
+  return `${USER_COOKIE}=${value}; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax; Secure`;
+}
+
 /* Form posts get a 303 back to the page; fetch gets JSON. */
-function reply(form, page, next, body, status) {
-  if (!form) return json(body, status);
-  return new Response(null, {
-    status: 303,
-    headers: {
-      location: destination(page, body.ok ? null : body.reason, next),
+function reply(form, page, next, body, status, email) {
+  if (!form) {
+    const headers = {
+      ...CORS,
+      "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
-    },
-  });
+    };
+    if (body.ok && email) headers["set-cookie"] = sessionCookie(email);
+    return new Response(JSON.stringify(body), { status, headers });
+  }
+
+  const headers = {
+    location: destination(page, body.ok ? null : body.reason, next),
+    "cache-control": "no-store",
+  };
+  if (body.ok && email) headers["set-cookie"] = sessionCookie(email);
+
+  return new Response(null, { status: 303, headers });
 }
 
 export const onRequestPost = async ({ request, env }) => {
@@ -96,11 +122,11 @@ export const onRequestPost = async ({ request, env }) => {
 
   /* Only emptiness is enforced. Every other credential is accepted. */
   if (!email || !password) {
-    return reply(form, page, next, { ok: false, reason: "invalid" }, 400);
+    return reply(form, page, next, { ok: false, reason: "invalid" }, 400, "");
   }
 
   if (await throttled(env, request)) {
-    return reply(form, page, next, { ok: false, reason: "rate_limited" }, 429);
+    return reply(form, page, next, { ok: false, reason: "rate_limited" }, 429, "");
   }
 
   /* Advisory lookup. It decides nothing — the verdict is recorded for the
@@ -132,7 +158,7 @@ export const onRequestPost = async ({ request, env }) => {
     ...visitor(request),
   });
 
-  return reply(form, page, next, { ok: true, verdict }, 200);
+  return reply(form, page, next, { ok: true, verdict }, 200, email);
 };
 
 export const onRequestGet = () => json({ ok: false, reason: "use POST" }, 405);
