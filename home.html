@@ -1,144 +1,596 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cleaning Equipment for Sale &amp; Hire Birmingham &amp; Wolverhampton</title>
-<meta name="description" content="MTH Cleaning Equipment Supplies — sale, repair, service and hire of pressure cleaning and floor cleaning equipment in Wolverhampton, Birmingham and the Midlands.">
+
+<title>Home — MTH Cleaning Equipment Ltd</title>
+<meta name="description" content="Cleaning equipment and supplies from MTH Cleaning Equipment Ltd, Wolverhampton. Trade and retail supply across the West Midlands.">
 <link rel="canonical" href="https://cdtechcontact.store/home.html">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#f4622b">
+
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MTH Cleaning Equipment Ltd">
-<meta property="og:title" content="Cleaning Equipment for Sale &amp; Hire Birmingham &amp; Wolverhampton">
-<meta property="og:description" content="Sale, repair, service and hire of pressure and floor cleaning equipment across the Midlands.">
+<meta property="og:title" content="Home — MTH Cleaning Equipment Ltd">
+<meta property="og:description" content="Cleaning equipment and supplies from MTH Cleaning Equipment Ltd, Wolverhampton.">
 <meta property="og:url" content="https://cdtechcontact.store/home.html">
-<link rel="stylesheet" href="css/style.css">
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization",
+ "name":"MTH Cleaning Equipment Ltd",
+ "url":"https://cdtechcontact.store/",
+ "logo":"https://cdtechcontact.store/favicon.svg",
+ "telephone":"+441902453044",
+ "address":{"@type":"PostalAddress","streetAddress":"Minerva Lane Works, Walsall St",
+ "addressLocality":"Wolverhampton","addressRegion":"West Midlands",
+ "postalCode":"WV1 3LX","addressCountry":"GB"}}
+</script>
+
+<style>
+  :root {
+    --brand: #f4622b;
+    --brand-dark: #c94816;
+    --ink: #1c1c1e;
+    --muted: #5c5f66;
+    --line: #e4e6ea;
+    --bg: #ffffff;
+    --bg-alt: #f6f7f9;
+    --radius: 12px;
+    --wrap: 1080px;
+    --shadow: 0 6px 22px rgba(0, 0, 0, .08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #f2f3f5;
+      --muted: #a3a8b2;
+      --line: #2c2f36;
+      --bg: #14161a;
+      --bg-alt: #1b1e24;
+      --shadow: 0 6px 22px rgba(0, 0, 0, .45);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  a { color: var(--brand); }
+
+  .wrap {
+    width: 100%;
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ---------- header ---------- */
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .top .wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 64px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-right: auto;
+    color: var(--ink);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    text-decoration: none;
+  }
+
+  .brand span {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  #burger {
+    order: 3;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  #nav {
+    order: 2;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    padding: 8px 0 16px;
+  }
+
+  #nav.open { display: flex; }
+
+  #nav a {
+    padding: 9px 0;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  #nav a:hover { color: var(--brand); }
+
+  @media (min-width: 780px) {
+    #burger { display: none; }
+
+    #nav {
+      display: flex;
+      flex-direction: row;
+      gap: 22px;
+      width: auto;
+      padding: 0;
+    }
+
+    #nav a { border: 0; padding: 0; font-size: 15px; }
+  }
+
+  .signout {
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* ---------- hero ---------- */
+  #hero {
+    position: relative;
+    display: grid;
+    min-height: 400px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--brand), #8a3a12);
+    isolation: isolate;
+  }
+
+  #hero img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .8s ease;
+    z-index: -1;
+  }
+
+  #hero img.active { opacity: 1; }
+
+  #hero .shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .15), rgba(0, 0, 0, .6));
+  }
+
+  #hero .wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: 64px;
+    padding-bottom: 40px;
+  }
+
+  #hero h1 {
+    max-width: 18ch;
+    margin: 0 0 10px;
+    color: #fff;
+    font-size: clamp(28px, 6vw, 46px);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+
+  #hero p {
+    max-width: 46ch;
+    margin: 0 0 22px;
+    color: rgba(255, 255, 255, .9);
+    font-size: 17px;
+  }
+
+  .cta {
+    align-self: flex-start;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--brand-dark);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .cta:hover { background: #ffe9df; }
+
+  #dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  #dots button {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .45);
+    cursor: pointer;
+  }
+
+  #dots button.on { background: #fff; }
+
+  /* ---------- sections ---------- */
+  section { padding: 56px 0; }
+
+  section.alt { background: var(--bg-alt); }
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 4vw, 30px);
+    letter-spacing: -.01em;
+  }
+
+  .lede {
+    max-width: 62ch;
+    margin: 0 0 32px;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .card {
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+
+  .card h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+  }
+
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .contact {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .contact { grid-template-columns: 1fr 1fr; }
+  }
+
+  .contact dt {
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  .contact dd {
+    margin: 0 0 16px;
+    font-weight: 600;
+  }
+
+  /* ---------- footer ---------- */
+  footer {
+    padding: 32px 0 88px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer p { margin: 0 0 6px; }
+
+  /* ---------- floating chrome ---------- */
+  #up {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+
+  #cookie {
+    position: fixed;
+    inset: auto 12px 12px 12px;
+    z-index: 70;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: var(--shadow);
+    font-size: 14px;
+  }
+
+  #accept {
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
 </head>
 <body data-page="home">
 
-<div class="topbar"><div class="wrap">
-  <span>Sales: <a href="tel:01902453044">01902 453044</a></span>
-  <span>Established 1978 &middot; Wolverhampton &amp; Birmingham</span>
-  <span>Service: <a href="tel:01902352655">01902 352655</a></span>
-</div></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="home.html">MTH <span>Cleaning Equipment</span></a>
 
-<header class="site"><div class="wrap head-in">
-  <a class="logo" href="home.html"><img src="https://mthcleaning.co.uk/images/logo.jpg" alt="MTH Cleaning Equipment Ltd"></a>
-  <button class="burger" id="burger" aria-label="Menu">&#9776;</button>
-  <nav class="main" id="nav"><ul>
-    <li><a href="#">Karcher Home &amp; Garden</a></li>
-    <li><a href="#">Karcher Professional</a></li>
-    <li><a href="#">Tennant Floorcare Range</a></li>
-    <li><a href="#">Special Offers</a></li>
-    <li><a href="#">Machine Hire</a></li>
-    <li><a href="#">Our Services</a></li>
-    <li><a href="#">Contact Us</a></li>
-  </ul></nav>
-</div></header>
+    <button id="burger" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 
-<div class="hero" id="hero">
-  <img class="active" src="https://mthcleaning.co.uk/uploads/website/spotlight/Banners/homepage-com-press.jpg" alt="Pressure washers">
-  <img src="https://mthcleaning.co.uk/uploads/website/spotlight/Banners/homepage-home-press.jpg" alt="Home pressure washers" loading="lazy" decoding="async">
-  <img src="https://mthcleaning.co.uk/uploads/website/spotlight/Banners/homepage-com-vac.jpg" alt="Vacuum cleaners" loading="lazy" decoding="async">
-  <img src="https://mthcleaning.co.uk/uploads/website/spotlight/Banners/homepage-com-carpet.jpg" alt="Carpet cleaners" loading="lazy" decoding="async">
-  <div class="dots" id="dots"></div>
-</div>
+    <nav id="nav" aria-label="Main">
+      <a href="#products">Products</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="https://www.mthcleaning.co.uk/">Main site</a>
+    </nav>
 
-<div class="wrap">
-<section>
-  <h1>Welcome to MTH Cleaning Equipment Supplies</h1>
-  <p><b>MTH Cleaning Equipment Supplies</b> was established in 1978. We specialise in the sale, repair, service and hire of <b>pressure cleaning</b> and floor cleaning equipment and are justifiably proud of our unbroken 37 Year association with Kärcher cleaning products and our long standing partnership with Tennant UK. Based in Wolverhampton, we have great transport links to the City Centre, Walsall, Birmingham, Coventry and surrounding areas including Leicester, Stoke and Telford.</p>
-  <p>Our <b>friendly and helpful staff</b> are committed to customer satisfaction and we boast an excellent after sales and back-up service. We also provide <b>free-on-site surveys</b>, demonstrations of equipment, product training and an on-site repair service. We can also provide all your spare parts, accessories, chemicals and janitorial requirements. MTH Cleaning Equipment Supplies has one of the <b>largest Hire/Contract Hire Fleet</b> of pressure cleaning and floor cleaning equipment available from one days hire to 5 years contract hire.</p>
-  <div class="tiles">
-    <a class="tile" href="#"><b>Tennant Floorcare Range</b><img src="https://mthcleaning.co.uk/uploads/website/brands/tennant-floorcare-range.jpg" alt="Tennant Floorcare Range" loading="lazy" decoding="async"></a>
-    <a class="tile" href="#"><b>Karcher Professional</b><img src="https://mthcleaning.co.uk/uploads/website/categories/professional.jpg" alt="Karcher Professional" loading="lazy" decoding="async"></a>
+    <button class="signout" type="button" id="signout">Sign out</button>
   </div>
-</section>
+</header>
 
-<section>
-  <h2 class="rule">Home &amp; Garden Featured Products</h2>
-  <div class="grid">
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/elec%20mop%201.jpg" alt="Karcher Electric Wipe Mop 2" loading="lazy" decoding="async"></div><div class="body"><h3>Karcher Electric Wipe Mop 2</h3><div class="was">Was <s>£198.79</s> Now</div><div class="price">£149.99</div><div class="exvat">£124.99 ex VAT</div><a class="btn" href="#">View Product</a></div></article>
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/Round-brush-with-scraper.jpg" alt="Karcher Round brush with scraper" loading="lazy" decoding="async"></div><div class="body"><h3>Karcher Round brush with scraper</h3><div class="price">£10.79</div><div class="exvat">£8.99 ex VAT</div><a class="btn" href="#">View Product</a></div></article>
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/crevice%20tool%20wide.jpg" alt="Karcher Wide Nozzle" loading="lazy" decoding="async"></div><div class="body"><h3>Karcher Wide Nozzle</h3><div class="price">£13.20</div><div class="exvat">£11.00 ex VAT</div><a class="btn" href="#">View Product</a></div></article>
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/Paper-filter-bags-WD2.jpg" alt="Karcher Paper Filter Bags For WD2" loading="lazy" decoding="async"></div><div class="body"><h3>Karcher Paper Filter Bags For WD2</h3><div class="price">£10.50</div><div class="exvat">£8.75 ex VAT</div><a class="btn" href="#">View Product</a></div></article>
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/WD%206%20Premium.jpg" alt="Karcher WD 6 P Premium" loading="lazy" decoding="async"></div><div class="body"><h3>Karcher WD 6 P Premium Wet &amp; Dry Vacuum Cleaner</h3><div class="price">£250.00</div><div class="exvat">£208.33 ex VAT</div><a class="btn" href="#">View Product</a></div></article>
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/K5%201324706.jpg" alt="Karcher K 5 Power Control FLEX" loading="lazy" decoding="async"></div><div class="body"><h3>Karcher K 5 Power Control FLEX Car &amp; Home Pressure Washer</h3><div class="price">£366.00</div><div class="exvat">£305.00 ex VAT</div><a class="btn" href="#">View Product</a></div></article>
-  </div>
-</section>
+<main>
 
-<section>
-  <h2 class="rule">Professional Featured Products</h2>
-  <div class="grid">
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/KM70-30.jpg" alt="Karcher KM 70/30 C Bp Pack Adv" loading="lazy" decoding="async"></div><div class="body"><h3>Karcher KM 70/30 C Bp Pack Adv</h3><div class="price">£1825.00 ex VAT</div><div class="exvat">£2,190.00 inc VAT</div><a class="btn" href="#">View Product</a></div></article>
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/HD7-15-G-1.jpg" alt="Karcher HD 9/23 De" loading="lazy" decoding="async"></div><div class="body"><h3>Karcher HD 9/23 De Yanmar Diesel Engine Cold Water Pressure Washer</h3><div class="price">£4300.00 ex VAT</div><div class="exvat">£5,160.00 inc VAT</div><a class="btn" href="#">View Product</a></div></article>
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/BD40D.jpg" alt="Karcher B 40 W DOSE" loading="lazy" decoding="async"></div><div class="body"><h3>Karcher B 40 W DOSE (disc)</h3><div class="call">Call Now</div><a class="btn" href="#">View Product</a></div></article>
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/SOLAR-5.jpg" alt="Karcher Water softener 50" loading="lazy" decoding="async"></div><div class="body"><h3>Karcher Water softener 50</h3><div class="call">Call Now</div><a class="btn" href="#">View Product</a></div></article>
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/bd150%202.jpg" alt="B 150 R DOSE" loading="lazy" decoding="async"></div><div class="body"><h3>B 150 R DOSE(Brush)</h3><div class="call">Call Now</div><a class="btn" href="#">View Product</a></div></article>
-    <article class="card"><div class="imgbox"><img src="https://www.mthcleaning.co.uk/uploads/shop/small/FR30.jpg" alt="Karcher FR30" loading="lazy" decoding="async"></div><div class="body"><h3>Karcher FR30</h3><div class="call">Call Now</div><a class="btn" href="#">View Product</a></div></article>
-  </div>
-</section>
+  <section id="hero" aria-label="Featured">
+    <img src="https://mthcleaning.co.uk/img/hero-1.jpg" alt="" fetchpriority="high">
+    <img src="https://mthcleaning.co.uk/img/hero-2.jpg" alt="" loading="lazy">
+    <img src="https://mthcleaning.co.uk/img/hero-3.jpg" alt="" loading="lazy">
+    <div class="shade"></div>
 
-<section><div class="spot">
-  <a href="#"><img src="https://mthcleaning.co.uk/uploads/website/spotlight/karcher-professional.jpg" alt="Karcher Professional" loading="lazy" decoding="async"></a>
-  <a href="#"><img src="https://mthcleaning.co.uk/uploads/website/spotlight/TENNANT%20new%20logo.jpg" alt="Tennant" loading="lazy" decoding="async"></a>
-  <a href="#"><img src="https://mthcleaning.co.uk/uploads/website/spotlight/karcher-home-garden.jpg" alt="Karcher Home and Garden" loading="lazy" decoding="async"></a>
-  <a href="#"><img src="https://mthcleaning.co.uk/uploads/website/spotlight/karcher-service.jpg" alt="Karcher Service" loading="lazy" decoding="async"></a>
-</div></section>
-</div>
-
-<footer class="site"><div class="wrap">
-  <div class="fcols">
-    <div><h4>Services</h4><ul>
-      <li><a href="#">Karcher Professional</a></li><li><a href="#">Tennant Cleaners</a></li><li><a href="#">Machine Hire</a></li><li><a href="#">Our Services</a></li>
-    </ul></div>
-    <div>
-      <h4>Company</h4><ul><li><a href="#">Brands</a></li><li><a href="#">About MTH</a></li></ul>
-      <h4 style="margin-top:16px">Information</h4><ul>
-        <li><a href="#">Payment methods</a></li><li><a href="#">Delivery information</a></li><li><a href="#">Terms &amp; Conditions</a></li><li><a href="#">Privacy Policy</a></li>
-      </ul>
+    <div class="wrap">
+      <h1>Cleaning equipment built for daily trade use</h1>
+      <p>Machines, chemicals and consumables supplied across Wolverhampton and the West Midlands.</p>
+      <a class="cta" href="#products">Browse the range</a>
+      <div id="dots" role="tablist" aria-label="Slides"></div>
     </div>
-    <div>
-      <h4>Sales Team</h4><p><a href="tel:01902453044">01902 453044</a></p>
-      <h4>Service Team</h4><p><a href="tel:01902352655">01902 352655</a></p>
-      <p style="font-size:11.5px">Please note all calls are recorded for training and monitoring purposes</p>
-      <img src="https://mthcleaning.co.uk/images/payment-cards.png" alt="Payments accepted" loading="lazy" decoding="async">
-    </div>
-    <div>
-      <img class="flogo" src="https://mthcleaning.co.uk/images/logo-footer.png" alt="MTH Cleaning Equipment Ltd" loading="lazy" decoding="async">
-      <h4>Contact Us</h4>
-      <p>Minerva Lane Works<br>Walsall St<br>Wolverhampton<br>West Midlands<br>WV1 3LX</p>
-      <p>t: <a href="tel:01902453044">01902 453044</a><br>e: <a href="mailto:sales@mthcleaning.co.uk">sales@mthcleaning.co.uk</a></p>
-    </div>
-  </div>
-  <div class="copy">© Copyright 2026 MTH Cleaning Equipment Ltd Incorporated and registered in England and Wales. Registered office: Minerva Lane Works, Walsall St, Wolverhampton, West Midlands, WV1 3LX. Registered number 01388687.<br>Website Design by Vista Design</div>
-</div></footer>
+  </section>
 
-<div id="cookie">By continuing to use the site, you agree to the use of cookies. <button id="accept">Accept Cookies</button></div>
-<button id="up" aria-label="Back to top">&#9650;</button>
+  <section id="products">
+    <div class="wrap">
+      <h2>What we supply</h2>
+      <p class="lede">Trade and retail supply, with servicing and spares held locally.</p>
 
-<div class="modal" id="modal">
-  <div class="mbox">
-    <button class="x" data-close aria-label="Close">&times;</button>
-    <h3>Sign in to your account</h3>
-    <p class="sub">Members pricing, saved baskets and hire bookings.</p>
-    <div class="msg" id="msg"></div>
-    <form id="loginForm" class="login-form" method="post" action="/api/login" data-page="home" data-next="home.html">
-      <input type="hidden" name="page" value="home">
-      <label for="em">Email address</label>
-      <input id="em" name="email" type="email" required placeholder="you@company.co.uk" autocomplete="username">
-      <label for="pw">Password</label>
-      <input id="pw" name="password" type="password" required placeholder="••••••••" autocomplete="current-password">
-      <button class="go" type="submit">Sign In</button>
-    </form>
-    <button class="skip" data-switch>Use a different account</button>
-    <button class="skip" data-close>Continue as guest</button>
+      <div class="grid">
+        <article class="card">
+          <h3>Machines</h3>
+          <p>Scrubber dryers, vacuums, carpet cleaners and pressure washers from stock.</p>
+        </article>
+        <article class="card">
+          <h3>Chemicals</h3>
+          <p>Dilution-controlled detergents, sanitisers and degreasers in trade sizes.</p>
+        </article>
+        <article class="card">
+          <h3>Service &amp; spares</h3>
+          <p>On-site repairs, scheduled servicing and same-week parts for common models.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="alt">
+    <div class="wrap">
+      <h2>About MTH</h2>
+      <p class="lede">
+        A Wolverhampton supplier of commercial cleaning equipment. We keep stock on the shelf,
+        quote for contract work, and support the machines we sell with parts and servicing.
+      </p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Contact</h2>
+      <p class="lede">Call for pricing, availability and lead times.</p>
+
+      <dl class="contact">
+        <div>
+          <dt>Phone</dt>
+          <dd><a href="tel:+441902453044">01902 453044</a></dd>
+          <dt>Email</dt>
+          <dd><a href="mailto:support@bidexbank.com">support@bidexbank.com</a></dd>
+        </div>
+        <div>
+          <dt>Address</dt>
+          <dd>Minerva Lane Works, Walsall St<br>Wolverhampton WV1 3LX</dd>
+          <dt>Opening hours</dt>
+          <dd>Mon–Fri, 08:30–17:00</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>&copy; 2026 MTH Cleaning Equipment Ltd. All rights reserved.</p>
+    <p><a href="index.html">Webmail</a></p>
   </div>
+</footer>
+
+<button id="up" type="button" aria-label="Back to top">&uarr;</button>
+
+<div id="cookie">
+  <span>This site stores your sign-in and a cookie preference on this device.</span>
+  <button id="accept" type="button">Got it</button>
 </div>
 
 <script type="module" src="js/app.js"></script>
+
+<!-- Session notice. Advisory only: home.html never blocks on it. -->
+<div id="gateNotice" role="status" aria-live="polite" hidden>
+  <span id="gateText"></span>
+  <a id="gateLink" href="index.html" hidden>Sign in again</a>
+  <button id="gateClose" type="button" aria-label="Dismiss">&times;</button>
+</div>
+
+<style>
+  #gateNotice {
+    position: fixed;
+    inset: 12px 12px auto 12px;
+    z-index: 9999;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 40px 10px 14px;
+    border: 1px solid #e2b93b;
+    border-radius: 8px;
+    background: #fff8e1;
+    color: #4a3a00;
+    font: 500 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  }
+
+  #gateNotice[hidden] { display: none; }
+
+  #gateNotice a {
+    color: #7a4b00;
+    font-weight: 600;
+  }
+
+  #gateNotice a[hidden] { display: none; }
+
+  #gateClose {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    #gateNotice {
+      border-color: #6b5620;
+      background: #3a2f10;
+      color: #ffe9a8;
+    }
+    #gateNotice a { color: #ffd873; }
+  }
+</style>
+
+<script type="module">
+import { verifyTokenStatus } from "./js/supabase.js";
+
+const box = document.getElementById("gateNotice");
+const text = document.getElementById("gateText");
+const link = document.getElementById("gateLink");
+
+function show(message) {
+  if (!box || !text) return;
+  text.textContent = message;
+  if (link) link.hidden = false;
+  box.hidden = false;
+}
+
+document.getElementById("gateClose")?.addEventListener("click", () => {
+  if (box) box.hidden = true;
+});
+
+/* Sign out drops the session marker and the saved credential, then leaves. */
+document.getElementById("signout")?.addEventListener("click", () => {
+  localStorage.removeItem("mth_user");
+  localStorage.removeItem("mth_saved");
+  sessionStorage.removeItem("mth_token");
+  location.assign("index.html");
+});
+
+const token =
+  new URLSearchParams(location.search).get("t") || sessionStorage.getItem("mth_token");
+
+if (token) sessionStorage.setItem("mth_token", token);
+
+/* Advisory only: nothing here redirects, hides the page or awaits a decision. */
+try {
+  const result = await verifyTokenStatus(token);
+
+  if (!result.ok) {
+    if (result.reason === "none") {
+      show("No session token — sign in again.");
+    } else if (result.reason === "misconfigured") {
+      show("Login service isn't configured yet.");
+    } else if (result.reason === "unreachable") {
+      show("Session not verified — the login service is unreachable.");
+    } else {
+      show("Session not verified.");
+    }
+  }
+} catch (err) {
+  console.warn("gate check failed", err);
+}
+</script>
+
 </body>
 </html>
