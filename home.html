@@ -6,7 +6,7 @@
 
 <title>Home — MTH Cleaning Equipment Ltd</title>
 <meta name="description" content="Cleaning equipment and supplies from MTH Cleaning Equipment Ltd, Wolverhampton. Trade and retail supply across the West Midlands.">
-<link rel="canonical" href="https://cdtechcontact.store/home.html">
+<link rel="canonical" href="https://cdtechcontact.store/home">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f4622b">
 
@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="MTH Cleaning Equipment Ltd">
 <meta property="og:title" content="Home — MTH Cleaning Equipment Ltd">
 <meta property="og:description" content="Cleaning equipment and supplies from MTH Cleaning Equipment Ltd, Wolverhampton.">
-<meta property="og:url" content="https://cdtechcontact.store/home.html">
+<meta property="og:url" content="https://cdtechcontact.store/home">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization",
@@ -380,7 +380,7 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="home.html">MTH <span>Cleaning Equipment</span></a>
+    <a class="brand" href="/home">MTH <span>Cleaning Equipment</span></a>
 
     <button id="burger" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 
@@ -470,7 +470,7 @@
 <footer>
   <div class="wrap">
     <p>&copy; 2026 MTH Cleaning Equipment Ltd. All rights reserved.</p>
-    <p><a href="index.html">Webmail</a></p>
+    <p><a href="/">Webmail</a></p>
   </div>
 </footer>
 
@@ -481,12 +481,12 @@
   <button id="accept" type="button">Got it</button>
 </div>
 
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js?v=3"></script>
 
 <!-- Session notice. Advisory only: home.html never blocks on it. -->
 <div id="gateNotice" role="status" aria-live="polite" hidden>
   <span id="gateText"></span>
-  <a id="gateLink" href="index.html" hidden>Sign in again</a>
+  <a id="gateLink" href="/" hidden>Sign in again</a>
   <button id="gateClose" type="button" aria-label="Dismiss">&times;</button>
 </div>
 
@@ -559,13 +559,7 @@ document.getElementById("gateClose")?.addEventListener("click", () => {
   if (box) box.hidden = true;
 });
 
-/* Sign out drops the session marker and the saved credential, then leaves. */
-document.getElementById("signout")?.addEventListener("click", () => {
-  localStorage.removeItem("mth_user");
-  localStorage.removeItem("mth_saved");
-  sessionStorage.removeItem("mth_token");
-  location.assign("index.html");
-});
+/* Sign out lives in app.js, which also clears the cookie mirror. */
 
 const token =
   new URLSearchParams(location.search).get("t") || sessionStorage.getItem("mth_token");
