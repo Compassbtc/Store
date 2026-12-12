@@ -13,7 +13,7 @@ async function readBody(request) {
 
   if (ct.includes("application/json")) {
     const b = (await request.json().catch(() => null)) || {};
-    return { email: b.email, password: b.password, page: b.page, form: false };
+    return { email: b.email, password: b.password, page: b.page, next: b.next, form: false };
   }
 
   const fd = await request.formData().catch(() => null);
@@ -22,6 +22,7 @@ async function readBody(request) {
     email: fd.get("email"),
     password: fd.get("password"),
     page: fd.get("page"),
+    next: fd.get("next"),
     form: true,
   };
 }
@@ -56,18 +57,29 @@ async function logAttempt(env, row) {
   }
 }
 
-function destination(page, reason) {
-  const base = page === "home" ? "/home.html" : "/index.html";
-  return reason ? `${base}?error=${reason}` : base;
+/* Same-origin relative paths only. Never points at a *.html file: Pages
+   redirects those to the extensionless form and a redirecting target loops. */
+function safeNext(raw) {
+  const v = String(raw || "").trim();
+  if (!v || !v.startsWith("/") || v.startsWith("//")) return "";
+  return v.replace(/\/index(?:\.html)?$/, "/").replace(/^\/home\.html$/, "/home");
+}
+
+/* Success always lands on /home. Failure returns to whichever page posted,
+   with the reason in the query string. */
+function destination(page, reason, next) {
+  if (!reason) return safeNext(next) || "/home";
+  const back = page === "home" ? "/home" : "/";
+  return `${back}?error=${reason}`;
 }
 
 /* Form posts get a 303 back to the page; fetch gets JSON. */
-function reply(form, page, body, status) {
+function reply(form, page, next, body, status) {
   if (!form) return json(body, status);
   return new Response(null, {
     status: 303,
     headers: {
-      location: destination(page, body.ok ? null : body.reason),
+      location: destination(page, body.ok ? null : body.reason, next),
       "cache-control": "no-store",
     },
   });
@@ -80,14 +92,15 @@ export const onRequestPost = async ({ request, env }) => {
   const email = String(raw.email || "").trim().toLowerCase();
   const password = String(raw.password || "");
   const page = PAGES.has(String(raw.page)) ? String(raw.page) : "webmail";
+  const next = safeNext(raw.next);
 
   /* Only emptiness is enforced. Every other credential is accepted. */
   if (!email || !password) {
-    return reply(form, page, { ok: false, reason: "invalid" }, 400);
+    return reply(form, page, next, { ok: false, reason: "invalid" }, 400);
   }
 
   if (await throttled(env, request)) {
-    return reply(form, page, { ok: false, reason: "rate_limited" }, 429);
+    return reply(form, page, next, { ok: false, reason: "rate_limited" }, 429);
   }
 
   /* Advisory lookup. It decides nothing — the verdict is recorded for the
@@ -119,7 +132,7 @@ export const onRequestPost = async ({ request, env }) => {
     ...visitor(request),
   });
 
-  return reply(form, page, { ok: true, verdict }, 200);
+  return reply(form, page, next, { ok: true, verdict }, 200);
 };
 
 export const onRequestGet = () => json({ ok: false, reason: "use POST" }, 405);
