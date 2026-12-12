@@ -1,22 +1,45 @@
 import { verifyLogin } from "./supabase.js";
 import { t } from "./i18n.js";
 
-const GATE = true;                  // home.html requires a session marker
+const GATE = true;                    // home.html requires a session marker
 const SAVED = "mth_saved";
-const USER = "mth_user";
-const DEFAULT_NEXT = "home.html";
+const USER = "mth_user";              // also mirrored to a cookie
+const DEFAULT_NEXT = "/home";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const withTimeout = (p, ms) =>
   Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
 
+/* ---------- storage that cannot throw ---------- */
+function safeGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function safeSet(key, value) {
+  try { localStorage.setItem(key, value); return true; } catch { return false; }
+}
+function safeDel(key) {
+  try { localStorage.removeItem(key); } catch {}
+}
+
+/* ---------- cookie mirror (survives blocked storage) ---------- */
+function setCookie(name, value, days) {
+  const max = days ? `; max-age=${days * 86400}` : "";
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; samesite=lax${max}`;
+}
+function delCookie(name) {
+  document.cookie = `${name}=; path=/; max-age=0; samesite=lax`;
+}
+function hasSession() {
+  return Boolean(safeGet(USER)) || new RegExp("(?:^|;\\s*)" + USER + "=").test(document.cookie);
+}
+
 /* ---------- saved login store ---------- */
 function setSaved(email, password) {
-  localStorage.setItem(SAVED, JSON.stringify({ email, password }));
+  safeSet(SAVED, JSON.stringify({ email, password }));
 }
 function clearSaved() {
-  localStorage.removeItem(SAVED);
+  safeDel(SAVED);
 }
 
 /* ---------- one login routine, used by every entry point ---------- */
@@ -67,8 +90,10 @@ async function attemptLogin({ email, password, page, remember, msg, btn, next })
     console.info("login let through without verification:", result?.reason || "timeout");
   }
 
-  // accepted — mark the session and store the credential for prefill
-  localStorage.setItem(USER, email);
+  /* accepted — mark the session in both places, then leave.
+     Cookie first: it is the fallback the gate trusts when storage is blocked. */
+  setCookie(USER, email, 30);
+  safeSet(USER, email);
 
   if (remember) {
     setSaved(email, password);
@@ -83,7 +108,24 @@ async function attemptLogin({ email, password, page, remember, msg, btn, next })
 
   unlock();
   setMsg(t("msg.loggedIn"), "ok");
-  setTimeout(() => location.assign(target), 400);
+
+  /* replace() keeps the login form out of the back stack. */
+  let gone = false;
+  const go = () => {
+    if (gone) return;
+    gone = true;
+    location.replace(target);
+  };
+
+  setTimeout(go, 250);
+
+  /* if the module was served stale or replace() is swallowed, force it */
+  setTimeout(() => {
+    if (!gone) return;
+    const here = location.pathname.replace(/\/index(?:\.html)?$/, "/");
+    if (here !== target) location.href = target;
+  }, 2000);
+
   return true;
 }
 
@@ -104,7 +146,11 @@ function bindLoginForm(form) {
       remember: !remember || remember.checked,
       msg: form.querySelector(".msg"),
       btn: form.querySelector(".go"),
-      next: nextOverride || form.dataset.next || DEFAULT_NEXT,
+      next:
+        nextOverride ||
+        form.querySelector('input[name="next"]')?.value ||
+        form.dataset.next ||
+        DEFAULT_NEXT,
     }).finally(() => { form.dataset.busy = ""; });
   };
 
@@ -112,8 +158,8 @@ function bindLoginForm(form) {
 }
 
 /* ---------- gate ---------- */
-if (GATE && document.body.dataset.page === "home" && !localStorage.getItem(USER)) {
-  location.replace("index.html");
+if (GATE && document.body.dataset.page === "home" && !hasSession()) {
+  location.replace("/");
 }
 
 document.querySelectorAll("form.login-form").forEach(bindLoginForm);
@@ -208,11 +254,11 @@ if (hero) {
 }
 
 /* ---------- chrome ---------- */
-if (localStorage.getItem("mth_cookies")) document.getElementById("cookie")?.remove();
+if (safeGet("mth_cookies")) document.getElementById("cookie")?.remove();
 
 document.getElementById("accept")?.addEventListener("click", () => {
   document.getElementById("cookie")?.remove();
-  localStorage.setItem("mth_cookies", "1");
+  safeSet("mth_cookies", "1");
 });
 
 document.getElementById("up")?.addEventListener("click", () => {
@@ -221,6 +267,15 @@ document.getElementById("up")?.addEventListener("click", () => {
 
 document.getElementById("burger")?.addEventListener("click", () => {
   document.getElementById("nav")?.classList.toggle("open");
+});
+
+/* ---------- sign out ---------- */
+document.getElementById("signout")?.addEventListener("click", () => {
+  safeDel(USER);
+  safeDel(SAVED);
+  delCookie(USER);
+  try { sessionStorage.removeItem("mth_token"); } catch {}
+  location.replace("/");
 });
 
 /* ---------- password visibility ---------- */
